@@ -1,0 +1,302 @@
+basePath: /
+definitions:
+  controllers.LeaveRequest:
+    properties:
+      end_date:
+        type: string
+      reason:
+        minLength: 5
+        type: string
+      start_date:
+        type: string
+    required:
+    - end_date
+    - reason
+    - start_date
+    type: object
+  controllers.UpdateProfileRequest:
+    properties:
+      email:
+        type: string
+      name:
+        type: string
+    type: object
+  models.Employee:
+    properties:
+      created_at:
+        type: string
+      email:
+        example: john@test.com
+        type: string
+      id:
+        type: integer
+      name:
+        example: John Doe
+        minLength: 3
+        type: string
+      password:
+        minLength: 6
+        type: string
+      role:
+        enum:
+        - employee
+        - manager
+        example: employee
+        type: string
+      updated_at:
+        type: string
+    required:
+    - email
+    - name
+    - password
+    - role
+    type: object
+  models.Leave:
+    properties:
+      created_at:
+        type: string
+      employee:
+        $ref: '#/definitions/models.Employee'
+      employee_id:
+        type: integer
+      end_date:
+        example: "2026-03-22"
+        type: string
+      id:
+        type: integer
+      reason:
+        minLength: 5
+        type: string
+      start_date:
+        example: "2026-03-20"
+        type: string
+      status:
+        type: string
+      updated_at:
+        type: string
+    required:
+    - end_date
+    - reason
+    - start_date
+    type: object
+host: localhost:8080
+info:
+  contact: {}
+  title: Leave Management API
+  version: "1.0"
+paths:
+  /api/v1/admin/leave/{id}/approve:
+    put:
+      parameters:
+      - description: Leave ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Leave'
+      security:
+      - BearerAuth: []
+      summary: Approve Leave
+      tags:
+      - Leave
+  /api/v1/admin/leave/{id}/reject:
+    put:
+      parameters:
+      - description: Leave ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Leave'
+      security:
+      - BearerAuth: []
+      summary: Reject Leave
+      tags:
+      - Leave
+  /api/v1/admin/users/{id}:
+    delete:
+      parameters:
+      - description: User ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+      security:
+      - BearerAuth: []
+      summary: Delete User (Admin)
+      tags:
+      - User
+  /api/v1/dashboard:
+    get:
+      responses: {}
+      security:
+      - BearerAuth: []
+      summary: Dashboard
+      tags:
+      - Dashboard
+  /api/v1/leave:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Leave'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Get All Leaves
+      tags:
+      - Leave
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Leave Data
+        in: body
+        name: leave
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.LeaveRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Leave'
+      security:
+      - BearerAuth: []
+      summary: Apply Leave
+      tags:
+      - Leave
+  /api/v1/leave/{id}/cancel:
+    put:
+      parameters:
+      - description: Leave ID
+        in: path
+        name: id
+        required: true
+        type: integer
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Leave'
+      security:
+      - BearerAuth: []
+      summary: Cancel Leave (Employee)
+      tags:
+      - Leave
+  /api/v1/leave/my:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/models.Leave'
+            type: array
+      security:
+      - BearerAuth: []
+      summary: Get My Leave Requests
+      tags:
+      - Leave
+  /api/v1/login:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: Login Data
+        in: body
+        name: user
+        required: true
+        schema:
+          properties:
+            email:
+              type: string
+            password:
+              type: string
+          type: object
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Login
+      tags:
+      - Auth
+  /api/v1/register:
+    post:
+      consumes:
+      - application/json
+      parameters:
+      - description: User
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/models.Employee'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Register user
+      tags:
+      - Auth
+  /api/v1/user/profile:
+    get:
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Employee'
+      security:
+      - BearerAuth: []
+      summary: Get Profile
+      tags:
+      - User
+    put:
+      parameters:
+      - description: Update Profile
+        in: body
+        name: user
+        required: true
+        schema:
+          $ref: '#/definitions/controllers.UpdateProfileRequest'
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/models.Employee'
+      security:
+      - BearerAuth: []
+      summary: Update Profile
+      tags:
+      - User
+securityDefinitions:
+  BearerAuth:
+    in: header
+    name: Authorization
+    type: apiKey
+swagger: "2.0"
